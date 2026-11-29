@@ -1,0 +1,9 @@
+JWT_SECRET=replace-with-a-long-random-string
+# First admin account, created on the first request when no admin exists
+ADMIN_EMAIL=admin@store.local
+ADMIN_PASSWORD=change-me-now
+ADMIN_NAME=Store Admin
+# Local http, so the cookie must not be Secure
+COOKIE_SECURE=false
+# Insert demo products when the database is empty
+SEED_DEMO=true

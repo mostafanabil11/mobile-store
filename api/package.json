@@ -1,0 +1,30 @@
+{
+  "name": "api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --port 4000",
+    "deploy": "wrangler deploy",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate:local": "wrangler d1 migrations apply mobile-store --local",
+    "db:migrate:remote": "wrangler d1 migrations apply mobile-store --remote",
+    "db:studio": "drizzle-kit studio",
+    "typecheck": "tsc --noEmit",
+    "cf-typegen": "wrangler types"
+  },
+  "dependencies": {
+    "drizzle-orm": "^0.45.4",
+    "express": "^5.3.0",
+    "jose": "^6.2.18",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.11",
+    "better-sqlite3": "^13.2.0",
+    "drizzle-kit": "^0.31.11",
+    "mongodb": "^7.9.1",
+    "typescript": "^7.0.2",
+    "wrangler": "^4.169.1"
+  }
+}

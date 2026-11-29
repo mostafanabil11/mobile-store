@@ -1,8 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import type { Facets, Paginated, Product, StoreSettings } from "./types";
-
-const API_URL = process.env.API_URL ?? "http://localhost:4000";
+import { apiFetch } from "./upstream";
 
 export class ApiError extends Error {
   constructor(
@@ -14,14 +13,13 @@ export class ApiError extends Error {
 }
 
 /**
- * How long a page waits for the API. Render's free plan sleeps after 15 idle minutes and takes
- * ~30-50s to wake; rather than leave visitors staring at an empty page, we give up after this and
- * show a "waking up" notice that reloads the page once the API answers (see WakeBanner).
+ * How long a page waits for the API before showing the "loading" notice that retries by itself
+ * (see WakeBanner). The API runs on Workers and doesn't sleep, so this only matters during an outage.
  */
 const TIMEOUT_MS = 8_000;
 
 async function get<T>(path: string): Promise<T> {
-  const res = await fetch(`${API_URL}/api${path}`, { cache: "no-store", signal: AbortSignal.timeout(TIMEOUT_MS) });
+  const res = await apiFetch(`/api${path}`, { cache: "no-store", signal: AbortSignal.timeout(TIMEOUT_MS) });
   if (!res.ok) throw new ApiError(res.status, `API ${res.status} on ${path}`);
   return res.json() as Promise<T>;
 }

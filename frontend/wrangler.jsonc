@@ -11,10 +11,10 @@
   },
   "workers_dev": true,
   "observability": { "enabled": true },
-  // Runtime values read by server components (process.env.API_URL).
-  // The same values must be present at build time too (rewrites + NEXT_PUBLIC_*), see package.json "deploy".
+  // The store API Worker (../api). Pages and the /api/* proxy call it through this binding.
+  "services": [{ "binding": "API", "service": "mobile-store-api" }],
+  // NEXT_PUBLIC_* values are inlined at build time, so the deploy command sets them too (see README).
   "vars": {
-    "API_URL": "https://mobile-store-api-t6s0.onrender.com",
     "NEXT_PUBLIC_SITE_URL": "https://mobile-store.mostafa-nabil-arafa01.workers.dev"
   }
 }

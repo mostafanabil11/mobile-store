@@ -1,0 +1,28 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // API for the store -> https://mobile-store-api.<your-subdomain>.workers.dev
+  "name": "mobile-store-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-23",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "mobile-store",
+      "database_id": "97975144-927f-40ae-8f34-f3703d73b73c",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "mobile-store-media" }],
+  // Login attempts per IP: 8 per minute.
+  "ratelimits": [{ "name": "LOGIN_LIMITER", "namespace_id": "1001", "simple": { "limit": 8, "period": 60 } }],
+  "vars": {
+    "JWT_EXPIRES_IN": "7d",
+    "CATALOG_API_URL": "https://phone-specs-api.vercel.app",
+    "SEED_DEMO": "false",
+    "COOKIE_SECURE": "true"
+  }
+  // Secrets (set with `npx wrangler secret put <NAME>`, locally in .dev.vars): JWT_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD
+}

@@ -8,9 +8,9 @@
       "port": 3000
     },
     {
-      "name": "backend",
+      "name": "api",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "backend", "run", "start:dev"],
+      "runtimeArgs": ["--prefix", "api", "run", "dev"],
       "port": 4000
     }
   ]
