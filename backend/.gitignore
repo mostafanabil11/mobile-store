@@ -1,9 +1,0 @@
-node_modules
-dist
-.env
-uploads/*
-!uploads/.gitkeep
-.mongo-data
-coverage
-*.log
-*.tsbuildinfo

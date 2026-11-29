@@ -31,15 +31,17 @@ const details = new Map<string, CatalogDevice>();
 const base = () => (env.CATALOG_API_URL || "https://phone-specs-api.vercel.app").replace(/\/$/, "");
 
 async function getJson<T>(path: string): Promise<T> {
-  let res: Response;
-  try {
-    res = await fetch(`${base()}${path}`, { signal: AbortSignal.timeout(20_000) });
-  } catch {
-    throw new HttpError(502, "Catalog service is unreachable");
+  // The free phone-specs-api scrapes GSMArena, which sometimes blocks it (it then answers 500 / 429).
+  const unavailable = () =>
+    new HttpError(502, "The device catalog is unavailable right now. You can still fill in the details by hand.");
+  const res = await fetch(`${base()}${path}`, { signal: AbortSignal.timeout(20_000) }).catch(() => null);
+  if (!res?.ok) {
+    if (res?.status === 404) throw notFound("Unknown model");
+    console.warn(`Catalog ${path} failed: ${res ? res.status : "unreachable"}`);
+    throw unavailable();
   }
-  if (!res.ok) throw new HttpError(502, `Catalog service error (${res.status})`);
-  const body = (await res.json()) as { status: boolean; data: T };
-  if (!body.status) throw new HttpError(502, "Catalog service returned an error");
+  const body = (await res.json().catch(() => null)) as { status: boolean; data: T } | null;
+  if (!body?.status) throw unavailable();
   return body.data;
 }
 

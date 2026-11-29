@@ -9,8 +9,6 @@ message. There is no cart or online checkout.
 | `api`      | Express 5 on Cloudflare Workers · D1 (SQLite) + Drizzle · R2 photos · Zod · JWT | 4000       |
 | `frontend` | Next.js 16 (App Router) on Cloudflare Workers via OpenNext · React 19 · Tailwind 4 | 3000       |
 
-`backend/` is the previous NestJS + MongoDB API. It is no longer used and can be deleted.
-
 ## Run it locally
 
 ```bash
