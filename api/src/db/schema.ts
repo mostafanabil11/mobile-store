@@ -65,4 +65,31 @@ export const settings = sqliteTable("settings", {
   updatedAt: text("updated_at").notNull().$defaultFn(now).$onUpdateFn(now),
 });
 
+export type CatalogColor = { name: string; hex?: string };
+
+/**
+ * The store's own Apple model catalog ("Start from a model" in the admin). Editable from Admin → Catalog;
+ * seeded from src/catalog/seed.ts the first time the table is empty.
+ */
+export const catalogModels = sqliteTable(
+  "catalog_models",
+  {
+    slug: text().primaryKey(),
+    name: text().notNull(),
+    category: text().$type<Category>().notNull(),
+    /** e.g. "September 2025" */
+    released: text(),
+    /** Storage sizes, or case sizes for Apple Watch. */
+    storageOptions: text("storage_options", { mode: "json" }).$type<string[]>().notNull().$defaultFn(() => []),
+    colors: text({ mode: "json" }).$type<CatalogColor[]>().notNull().$defaultFn(() => []),
+    specs: text({ mode: "json" }).$type<Spec[]>().notNull().$defaultFn(() => []),
+    /** Photo URLs (/uploads/<file> in R2), copied onto products made from this model. */
+    images: text({ mode: "json" }).$type<string[]>().notNull().$defaultFn(() => []),
+    createdAt: text("created_at").notNull().$defaultFn(now),
+    updatedAt: text("updated_at").notNull().$defaultFn(now).$onUpdateFn(now),
+  },
+  (t) => [index("catalog_models_category_idx").on(t.category)],
+);
+
 export type ProductRow = typeof products.$inferSelect;
+export type CatalogModelRow = typeof catalogModels.$inferSelect;

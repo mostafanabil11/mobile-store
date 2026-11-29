@@ -20,7 +20,6 @@
   "ratelimits": [{ "name": "LOGIN_LIMITER", "namespace_id": "1001", "simple": { "limit": 8, "period": 60 } }],
   "vars": {
     "JWT_EXPIRES_IN": "7d",
-    "CATALOG_API_URL": "https://phone-specs-api.vercel.app",
     "SEED_DEMO": "false",
     "COOKIE_SECURE": "true"
   }

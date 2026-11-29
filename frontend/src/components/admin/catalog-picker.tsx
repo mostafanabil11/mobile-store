@@ -85,7 +85,16 @@ export function CatalogPicker({ onPick }: { onPick: (device: CatalogDevice) => P
       {showList && (
         <div className="absolute inset-x-0 top-full z-20 mt-2 max-h-80 overflow-y-auto rounded-2xl bg-white p-1.5 shadow-[0_16px_40px_-12px_rgba(0,0,0,0.25)] ring-1 ring-black/5">
           {results.length === 0 && !loading && (
-            <p className="px-3 py-4 text-center text-[13px] text-muted">{error ?? "No models found"}</p>
+            <p className="px-3 py-4 text-center text-[13px] text-muted">
+              {error ?? (
+                <>
+                  No models found.{" "}
+                  <a href="/admin/catalog" className="font-medium text-accent hover:underline">
+                    Add it to the catalog
+                  </a>
+                </>
+              )}
+            </p>
           )}
           {results.map((r) => (
             <button
@@ -99,10 +108,16 @@ export function CatalogPicker({ onPick }: { onPick: (device: CatalogDevice) => P
               )}
             >
               <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-white">
-                <Image src={r.image} alt="" fill unoptimized sizes="40px" className="object-contain" />
+                {r.image ? (
+                  <Image src={r.image} alt="" fill unoptimized sizes="40px" className="object-contain" />
+                ) : (
+                  <span className="grid h-full w-full place-items-center bg-bg-soft text-[10px] font-semibold text-faint">
+                    {r.name.slice(0, 1)}
+                  </span>
+                )}
               </span>
               <span className="flex-1 text-[14px] font-medium">{r.name}</span>
-              {applying === r.slug && <span className="text-[12px] text-muted">Importing…</span>}
+              {applying === r.slug && <span className="text-[12px] text-muted">Loading…</span>}
             </button>
           ))}
         </div>

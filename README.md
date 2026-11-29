@@ -37,26 +37,23 @@ Open http://localhost:3000 for the store and http://localhost:3000/admin for the
 2. `npm run db:generate` writes a migration into `api/migrations/`.
 3. `npm run db:migrate:local`, test, then `npm run db:migrate:remote` when deploying.
 
-## Device catalog (demo photos & specs)
+## Apple model catalog
 
-The admin can prefill products from two free, no-key sources:
+The store keeps its own list of Apple models in D1 (table `catalog_models`), managed in **Admin → Catalog**: name,
+category, release date, storage options (case sizes for Apple Watch), colours with swatches, specs and photos.
 
-| Source | Covers | Photos |
-| ------ | ------ | ------ |
-| [phone-specs-api](https://github.com/azharimm/phone-specs-api) (GSMArena data) | iPhone, iPad, Apple Watch + full specs | GSMArena shots (small watermark) |
-| [DummyJSON](https://dummyjson.com) | MacBook Pro 14″, AirPods, AirPods Max, MagSafe Battery Pack, chargers, HomePod mini | Clean studio renders |
+- **Add product → Start from a model**: search a model and it fills the name, category, specs, the model's storage and
+  colour options, and its photos.
+- **Products → Fill missing photos**: copies a model's photos (and specs, if empty) to every product without photos.
+- **New releases**: add them in Admin → Catalog. Nothing depends on an outside service.
 
-- **Add product → Start from a model**: search a model and it fills the name, category, specs, the model's real storage
-  and colour options, and copies its photos into R2.
-- **Products → Fill missing photos**: adds catalog photos (and specs, if empty) to every product without photos.
-
-This is for demos only: replace the photos with your own or licensed ones before a real launch. The phone source is set
-by `CATALOG_API_URL`.
+The first time the table is empty, the API inserts a starter list of ~57 models (iPhone 11 to 17, current iPad, Mac,
+Apple Watch, AirPods and key accessories) from `api/src/catalog/seed.ts`, borrowing photos from products with the same
+name. The specs are headline facts only; check and extend them before relying on them.
 
 ## Home page banner
 
-The default banner (`frontend/public/hero.jpg`) is the Deep Blue iPhone 17 Pro catalog render (GSMArena, watermarked,
-demo only) placed on the site's `#f5f5f7` background at 2:1. Upload your own in **Admin → Settings → Home page**.
+The default banner (`frontend/public/hero.jpg`) is the Deep Blue iPhone 17 Pro render (GSMArena, watermarked, demo only) placed on the site's `#f5f5f7` background at 2:1. Upload your own in **Admin → Settings → Home page**.
 
 The category images are `frontend/public/categories/{iphone,ipad,mac,watch,airpods,accessories}.webp`, 800×800 on
 white. The iPhone one is the same iPhone 17 Pro render recoloured to the Silver finish; the others are DummyJSON demo
@@ -65,7 +62,7 @@ renders. Replace those six files to change them.
 ## Environment
 
 `api/wrangler.jsonc` holds the bindings (`DB` = D1, `MEDIA` = R2, `LOGIN_LIMITER`) and plain settings
-(`JWT_EXPIRES_IN`, `CATALOG_API_URL`, `SEED_DEMO`, `COOKIE_SECURE`). Secrets are set with `npx wrangler secret put`:
+(`JWT_EXPIRES_IN`, `SEED_DEMO`, `COOKIE_SECURE`). Secrets are set with `npx wrangler secret put`:
 `JWT_SECRET` (required), and `ADMIN_EMAIL` / `ADMIN_PASSWORD` / `ADMIN_NAME` only if the database has no admin yet.
 Locally they all come from `api/.dev.vars`.
 

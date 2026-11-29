@@ -1,5 +1,6 @@
 import { env } from "cloudflare:workers";
 import { count } from "drizzle-orm";
+import { seedIfEmpty as seedCatalog } from "./catalog/service.js";
 import { db, schema } from "./db/index.js";
 import { newId } from "./lib/ids.js";
 import { hashPassword } from "./lib/password.js";
@@ -9,7 +10,8 @@ import { create } from "./products/service.js";
 /**
  * First-run setup, checked once per Worker instance:
  *  - creates the first admin from ADMIN_EMAIL / ADMIN_PASSWORD when there is none
- *  - inserts demo products when SEED_DEMO=true and the catalog is empty
+ *  - inserts demo products when SEED_DEMO=true and there are no products
+ *  - fills the Apple model catalog (Admin → Catalog) when it is empty
  */
 async function run() {
   const [{ admins }] = await db().select({ admins: count() }).from(schema.admins);
@@ -36,6 +38,8 @@ async function run() {
       console.log(`Seeded ${demoProducts.length} demo products`);
     }
   }
+
+  await seedCatalog();
 }
 
 let pending: Promise<void> | undefined;

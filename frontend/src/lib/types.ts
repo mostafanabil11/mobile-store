@@ -98,4 +98,8 @@ export interface CatalogDevice {
   colors: { name: string; hex?: string }[];
   specs: Spec[];
   images: string[];
+  updatedAt?: string;
 }
+
+/** Fields an admin edits on a catalog model (Admin → Catalog). */
+export type CatalogModelInput = Omit<CatalogDevice, "slug" | "updatedAt" | "released"> & { released: string | null };

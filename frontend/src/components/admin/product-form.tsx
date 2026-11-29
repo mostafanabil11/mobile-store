@@ -168,13 +168,10 @@ export function ProductForm({ id }: { id?: string }) {
   };
 
   /** Fills model-level fields from the catalog; unit details (condition, price, battery…) stay as they are. */
-  async function applyModel(device: CatalogDevice) {
-    let images = form.images;
-    let imported = 0;
-    if (!images.length && device.images.length) {
-      images = (await adminApi.importCatalogImages(device.images)).urls;
-      imported = images.length;
-    }
+  function applyModel(device: CatalogDevice) {
+    // Catalog photos already live in R2, so the product simply reuses them.
+    const imported = form.images.length ? 0 : device.images.length;
+    const images = imported ? device.images : form.images;
     const keepColor = device.colors.some((c) => c.name.toLowerCase() === form.color.toLowerCase());
     const keepStorage = !device.storageOptions.length || device.storageOptions.includes(form.storage);
     setSaved(false);
@@ -335,7 +332,7 @@ export function ProductForm({ id }: { id?: string }) {
                     placeholder={form.category === "watch" ? "46mm" : "256GB"}
                     className="w-32"
                   />
-                  {form.category !== "watch" &&
+                  {(form.category !== "watch" || !!model?.storageOptions.length) &&
                     storageOptions.map((s) => (
                       <Chip key={s} active={form.storage === s} onClick={() => set("storage", form.storage === s ? "" : s)}>
                         {s}

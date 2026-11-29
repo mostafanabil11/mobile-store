@@ -5,8 +5,8 @@ import { requireAdmin } from "../lib/auth.js";
 import { parse } from "../lib/http.js";
 
 const searchSchema = z.object({ q: z.string().trim().max(60).default("") });
-const importSchema = z.object({ urls: z.array(z.url()).min(1).max(10) });
 
+/** The store's own Apple model catalog (admin only). */
 export const catalogRouter = Router();
 catalogRouter.use(requireAdmin);
 
@@ -16,9 +16,19 @@ catalogRouter.get("/search", async (req, res) => {
 catalogRouter.get("/devices/:slug", async (req, res) => {
   res.json(await catalog.device(req.params.slug));
 });
-catalogRouter.post("/import-images", async (req, res) => {
-  res.json({ urls: await catalog.importImages(parse(importSchema, req.body).urls) });
-});
 catalogRouter.post("/fill-missing", async (_req, res) => {
   res.json(await catalog.fillMissing());
+});
+
+catalogRouter.get("/models", async (_req, res) => {
+  res.json(await catalog.listAll());
+});
+catalogRouter.post("/models", async (req, res) => {
+  res.status(201).json(await catalog.create(parse(catalog.modelInputSchema, req.body)));
+});
+catalogRouter.patch("/models/:slug", async (req, res) => {
+  res.json(await catalog.update(req.params.slug, parse(catalog.modelUpdateSchema, req.body)));
+});
+catalogRouter.delete("/models/:slug", async (req, res) => {
+  res.json(await catalog.remove(req.params.slug));
 });

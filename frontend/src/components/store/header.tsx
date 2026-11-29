@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { getSettings } from "@/lib/api";
-import { SearchIcon } from "../ui/icons";
+import { SearchPanel } from "./search-panel";
 import { MobileMenu } from "./mobile-menu";
 import { NavLinks, NavLinksStatic } from "./nav-links";
 
@@ -47,13 +47,7 @@ export function Header() {
           <NavLinks items={NAV} />
         </Suspense>
         <div className="flex items-center gap-1">
-          <Link
-            href="/products"
-            aria-label="Search products"
-            className="grid h-9 w-9 place-items-center rounded-full text-ink-2 transition-colors hover:bg-black/5 hover:text-ink"
-          >
-            <SearchIcon />
-          </Link>
+          <SearchPanel />
           <MobileMenu items={NAV} />
         </div>
       </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import type { AdminUser, CatalogDevice, CatalogListing, Paginated, Product, Stats, StoreSettings } from "./types";
+import type { AdminUser, CatalogDevice, CatalogListing, CatalogModelInput, Paginated, Product, Stats, StoreSettings } from "./types";
 
 export class AdminApiError extends Error {
   constructor(
@@ -75,8 +75,13 @@ export const adminApi = {
 
   catalogSearch: (q: string) => request<CatalogListing[]>(`/admin/catalog/search?q=${encodeURIComponent(q)}`),
   catalogDevice: (slug: string) => request<CatalogDevice>(`/admin/catalog/devices/${encodeURIComponent(slug)}`),
-  importCatalogImages: (urls: string[]) =>
-    request<{ urls: string[] }>("/admin/catalog/import-images", { method: "POST", body: json({ urls }) }),
+  catalogModels: () => request<CatalogDevice[]>("/admin/catalog/models"),
+  createCatalogModel: (body: CatalogModelInput) =>
+    request<CatalogDevice>("/admin/catalog/models", { method: "POST", body: json(body) }),
+  updateCatalogModel: (slug: string, body: Partial<CatalogModelInput>) =>
+    request<CatalogDevice>(`/admin/catalog/models/${encodeURIComponent(slug)}`, { method: "PATCH", body: json(body) }),
+  deleteCatalogModel: (slug: string) =>
+    request<{ ok: true }>(`/admin/catalog/models/${encodeURIComponent(slug)}`, { method: "DELETE" }),
   fillMissingPhotos: () =>
     request<{ updated: string[]; skipped: string[] }>("/admin/catalog/fill-missing", { method: "POST" }),
 
