@@ -46,7 +46,8 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
   }
   // Malformed JSON bodies and oversized uploads from body parsers.
   const status = typeof err?.status === "number" && err.status < 500 ? err.status : 500;
-  if (status === 500) console.error(err);
+  // Drizzle wraps database errors; the useful part (e.g. "D1 DB is overloaded") is in err.cause.
+  if (status === 500) console.error(err, err?.cause ? `cause: ${err.cause?.message ?? err.cause}` : "");
   res.status(status).json({
     statusCode: status,
     message: status === 500 ? "Internal server error" : err.message,

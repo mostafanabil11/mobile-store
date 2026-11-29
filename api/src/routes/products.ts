@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { requireAdmin } from "../lib/auth.js";
+import { cached, clearCache } from "../lib/cache.js";
 import { parse } from "../lib/http.js";
 import {
   adminListQuerySchema,
@@ -14,20 +15,28 @@ import * as products from "../products/service.js";
 export const productsRouter = Router();
 
 productsRouter.get("/", async (req, res) => {
-  res.json(await products.listPublic(parse(listQuerySchema, req.query)));
+  const query = parse(listQuerySchema, req.query);
+  res.json(await cached(`list:${JSON.stringify(query)}`, () => products.listPublic(query)));
 });
 productsRouter.get("/facets", async (_req, res) => {
-  res.json(await products.facets());
+  res.json(await cached("facets", () => products.facets()));
 });
 productsRouter.get("/:slug", async (req, res) => {
-  res.json(await products.findPublicBySlug(req.params.slug));
+  const { slug } = req.params;
+  res.json(await cached(`product:${slug}`, () => products.findPublicBySlug(slug)));
 });
 productsRouter.get("/:slug/related", async (req, res) => {
-  res.json(await products.related(req.params.slug));
+  const { slug } = req.params;
+  res.json(await cached(`related:${slug}`, () => products.related(slug)));
 });
 
 export const adminProductsRouter = Router();
 adminProductsRouter.use(requireAdmin);
+// Any change to products drops the public read cache once the change is saved.
+adminProductsRouter.use((req, res, next) => {
+  if (req.method !== "GET") res.on("finish", clearCache);
+  next();
+});
 
 adminProductsRouter.get("/", async (req, res) => {
   res.json(await products.listAdmin(parse(adminListQuerySchema, req.query)));

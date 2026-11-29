@@ -23,7 +23,7 @@ Open http://localhost:3000 for the store and http://localhost:3000/admin for the
 
 - **Local database:** `wrangler dev` keeps a local D1 database and R2 bucket in `api/.wrangler/`. Nothing touches the
   live data unless a command says `--remote`.
-- **Settings:** copy `api/.dev.vars.example` to `api/.dev.vars`. On the first request the API creates the admin from
+- **Settings:** copy `api/.dev.vars.example` to `api/.dev.vars`. On the first admin request (opening /admin is enough) the API creates the admin from
   `ADMIN_EMAIL` / `ADMIN_PASSWORD` (if there is none) and, with `SEED_DEMO=true`, 12 demo products.
 - **Browse the data (like Compass):** `cd api && npm run db:studio` opens Drizzle Studio on the local database. To browse
   the live one, put `D1_REMOTE=1`, `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_D1_TOKEN` (a D1-only API token) in
@@ -95,7 +95,10 @@ product inside WhatsApp messages). In `next dev` there is no binding, so the fro
 - The browser only talks to the storefront. Route handlers in `frontend/src/app/api` and `frontend/src/app/uploads`
   pass `/api/*` and `/uploads/*` to the API Worker through the service binding, so the admin's `httpOnly` cookie is
   first-party. (A workers.dev Worker can't call another one on the same account over its public URL.)
-- Store pages fetch fresh data on every request, so admin changes show up immediately.
+- Public reads (product lists, filters, product pages, settings) are cached for 5 seconds inside the API Worker
+  (`api/src/lib/cache.ts`), so a crowd of visitors shares one database read. Without it, a load test of ~400
+  requests/second overloaded D1 ("Too many resources consumed"); with it, ~1,300 requests/second ran with no errors.
+  Admin changes clear the cache, so they show up right away (at most 5 seconds on other Worker instances).
 - Photos are stored in R2 and served at `/uploads/<file>` with a one-year cache (file names are never reused).
 - Admin pages redirect to the login page on the client; the API checks the JWT on every admin request.
 - Login is limited to 8 attempts per minute per IP (Workers rate limiting binding).

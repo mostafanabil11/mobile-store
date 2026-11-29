@@ -2,6 +2,7 @@ import { Router } from "express";
 import { z } from "zod";
 import { db, schema } from "../db/index.js";
 import { requireAdmin } from "../lib/auth.js";
+import { cached, clearCache } from "../lib/cache.js";
 import { parse } from "../lib/http.js";
 
 export const DEFAULT_SETTINGS = {
@@ -56,7 +57,7 @@ export async function getSettings() {
 export const settingsRouter = Router();
 
 settingsRouter.get("/settings", async (_req, res) => {
-  res.json(await getSettings());
+  res.json(await cached("settings", getSettings));
 });
 
 settingsRouter.put("/admin/settings", requireAdmin, async (req, res) => {
@@ -66,5 +67,6 @@ settingsRouter.put("/admin/settings", requireAdmin, async (req, res) => {
     .insert(schema.settings)
     .values({ id: 1, data })
     .onConflictDoUpdate({ target: schema.settings.id, set: { data, updatedAt: new Date().toISOString() } });
+  clearCache();
   res.json(data);
 });

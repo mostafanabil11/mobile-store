@@ -2,6 +2,7 @@ import { Router } from "express";
 import { z } from "zod";
 import * as catalog from "../catalog/service.js";
 import { requireAdmin } from "../lib/auth.js";
+import { clearCache } from "../lib/cache.js";
 import { parse } from "../lib/http.js";
 
 const searchSchema = z.object({ q: z.string().trim().max(60).default("") });
@@ -17,7 +18,9 @@ catalogRouter.get("/devices/:slug", async (req, res) => {
   res.json(await catalog.device(req.params.slug));
 });
 catalogRouter.post("/fill-missing", async (_req, res) => {
-  res.json(await catalog.fillMissing());
+  const result = await catalog.fillMissing(); // may add photos to products
+  clearCache();
+  res.json(result);
 });
 
 catalogRouter.get("/models", async (_req, res) => {

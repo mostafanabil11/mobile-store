@@ -28,7 +28,8 @@ app.get("/api/health", async (_req, res) => {
   res.status(up ? 200 : 503).json({ ok: up, db: up ? "up" : "down" });
 });
 
-app.use(async (_req, _res, next) => {
+// First-run setup (admin, demo data, catalog) only matters to the admin side; public pages skip the extra queries.
+app.use(["/api/auth", "/api/admin"], async (_req, _res, next) => {
   await ensureBootstrapped();
   next();
 });
