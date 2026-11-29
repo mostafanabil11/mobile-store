@@ -7,3 +7,9 @@ ADMIN_NAME=Store Admin
 COOKIE_SECURE=false
 # Insert demo products when the database is empty
 SEED_DEMO=true
+# Links inside emails point here
+SITE_URL=http://localhost:3000
+# Brevo (https://app.brevo.com -> SMTP & API -> API keys). Leave empty to print emails in the API log instead.
+BREVO_API_KEY=
+# A sender address verified in Brevo (Senders, domains & dedicated IPs -> Senders)
+EMAIL_FROM=

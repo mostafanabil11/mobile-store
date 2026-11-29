@@ -173,7 +173,7 @@ function PasswordCard() {
     setSaving(true);
     try {
       await adminApi.changePassword(current, next);
-      setStatus({ tone: "success", text: "Password changed." });
+      setStatus({ tone: "success", text: "Password changed. Other devices were signed out." });
       setCurrent("");
       setNext("");
       setConfirm("");

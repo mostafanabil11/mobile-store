@@ -48,7 +48,7 @@ const settingsUpdateSchema = z
   })
   .partial();
 
-async function getSettings() {
+export async function getSettings() {
   const row = await db().query.settings.findFirst();
   return { ...DEFAULT_SETTINGS, ...(row?.data ?? {}) };
 }

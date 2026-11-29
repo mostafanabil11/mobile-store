@@ -21,7 +21,10 @@
   "vars": {
     "JWT_EXPIRES_IN": "7d",
     "SEED_DEMO": "false",
-    "COOKIE_SECURE": "true"
+    "COOKIE_SECURE": "true",
+    // Used in links inside emails (password reset).
+    "SITE_URL": "https://mobile-store.mostafa-nabil-arafa01.workers.dev"
   }
-  // Secrets (set with `npx wrangler secret put <NAME>`, locally in .dev.vars): JWT_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD
+  // Secrets (set with `npx wrangler secret put <NAME>`, locally in .dev.vars): JWT_SECRET, BREVO_API_KEY, EMAIL_FROM,
+  // and ADMIN_EMAIL / ADMIN_PASSWORD only to create the first admin.
 }

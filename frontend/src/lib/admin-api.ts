@@ -19,7 +19,9 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     headers: isForm ? init.headers : { "Content-Type": "application/json", ...init.headers },
   });
 
-  if (res.status === 401 && !path.startsWith("/auth/login")) {
+  // A 401 on an admin call means the session ended. Public auth pages (sign in, forgot, reset) handle their own errors.
+  const publicAuth = ["/auth/login", "/auth/forgot-password", "/auth/reset-password"].some((p) => path.startsWith(p));
+  if (res.status === 401 && !publicAuth) {
     await fetch("/api/auth/logout", { method: "POST", credentials: "include" }).catch(() => {});
     // Full reload on purpose: clears all client state after the session ends.
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination
@@ -46,6 +48,12 @@ export const adminApi = {
   login: (email: string, password: string) =>
     request<{ admin: AdminUser }>("/auth/login", { method: "POST", body: json({ email, password }) }),
   logout: () => request<{ ok: true }>("/auth/logout", { method: "POST" }),
+  forgotPassword: (email: string) =>
+    request<{ ok: true }>("/auth/forgot-password", { method: "POST", body: json({ email }) }),
+  checkResetToken: (token: string) =>
+    request<{ valid: true; email: string } | { valid: false }>(`/auth/reset-password/${encodeURIComponent(token)}`),
+  resetPassword: (token: string, newPassword: string) =>
+    request<{ ok: true }>("/auth/reset-password", { method: "POST", body: json({ token, newPassword }) }),
   me: () => request<AdminUser>("/auth/me"),
   updateProfile: (body: Partial<Pick<AdminUser, "name" | "email">>) =>
     request<AdminUser>("/auth/me", { method: "PATCH", body: json(body) }),

@@ -15,6 +15,13 @@
       "when": 1795987686877,
       "tag": "0001_catalog_models",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1795988565267,
+      "tag": "0002_password_reset",
+      "breakpoints": true
     }
   ]
 }

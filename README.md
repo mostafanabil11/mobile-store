@@ -51,6 +51,25 @@ The first time the table is empty, the API inserts a starter list of ~57 models 
 Apple Watch, AirPods and key accessories) from `api/src/catalog/seed.ts`, borrowing photos from products with the same
 name. The specs are headline facts only; check and extend them before relying on them.
 
+## Admin accounts & email
+
+- **Forgot password** (link on the sign-in page) emails a one-time reset link that expires in 30 minutes. Only a hash
+  of the link is stored; asking again replaces the previous link, and at most 3 links are sent per hour.
+- After a reset or a password change in **Settings**, sessions on other devices are signed out, and a "your password
+  was changed" email is sent. Changing the sign-in email notifies the previous address.
+- Sign-in, forgot and reset are limited to 8 attempts per minute per IP.
+
+Emails go out through [Brevo](https://www.brevo.com) (free plan: 300 emails/day). Set two secrets on the API Worker:
+
+```bash
+cd api
+npx wrangler secret put BREVO_API_KEY   # Brevo → SMTP & API → API keys
+npx wrangler secret put EMAIL_FROM      # a sender verified in Brevo → Senders
+```
+
+Without them (for example locally), emails are printed in the API log instead, links included. Templates live in
+`api/src/lib/email-templates.ts`.
+
 ## Home page banner
 
 The default banner (`frontend/public/hero.jpg`) is the Deep Blue iPhone 17 Pro render (GSMArena, watermarked, demo only) placed on the site's `#f5f5f7` background at 2:1. Upload your own in **Admin → Settings → Home page**.
@@ -63,7 +82,8 @@ renders. Replace those six files to change them.
 
 `api/wrangler.jsonc` holds the bindings (`DB` = D1, `MEDIA` = R2, `LOGIN_LIMITER`) and plain settings
 (`JWT_EXPIRES_IN`, `SEED_DEMO`, `COOKIE_SECURE`). Secrets are set with `npx wrangler secret put`:
-`JWT_SECRET` (required), and `ADMIN_EMAIL` / `ADMIN_PASSWORD` / `ADMIN_NAME` only if the database has no admin yet.
+`JWT_SECRET` (required), `BREVO_API_KEY` and `EMAIL_FROM` (emails), and `ADMIN_EMAIL` / `ADMIN_PASSWORD` /
+`ADMIN_NAME` only if the database has no admin yet. `SITE_URL` (a plain setting) is the address used in email links.
 Locally they all come from `api/.dev.vars`.
 
 `frontend/wrangler.jsonc` binds the API Worker as `API` and sets `NEXT_PUBLIC_SITE_URL` (used to link back to the

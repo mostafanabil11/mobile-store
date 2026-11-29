@@ -54,9 +54,27 @@ export const admins = sqliteTable("admins", {
   email: text().notNull().unique(),
   name: text().notNull(),
   passwordHash: text("password_hash").notNull(),
+  /** Sessions (JWTs) issued before this moment are rejected, so a password change signs out other devices. */
+  passwordChangedAt: text("password_changed_at"),
   createdAt: text("created_at").notNull().$defaultFn(now),
   updatedAt: text("updated_at").notNull().$defaultFn(now).$onUpdateFn(now),
 });
+
+/** One-time "forgot password" links. Only a SHA-256 hash of the token is stored. */
+export const passwordResetTokens = sqliteTable(
+  "password_reset_tokens",
+  {
+    id: text().primaryKey(),
+    adminId: text("admin_id")
+      .notNull()
+      .references(() => admins.id, { onDelete: "cascade" }),
+    tokenHash: text("token_hash").notNull().unique(),
+    expiresAt: text("expires_at").notNull(),
+    usedAt: text("used_at"),
+    createdAt: text("created_at").notNull().$defaultFn(now),
+  },
+  (t) => [index("password_reset_tokens_admin_idx").on(t.adminId)],
+);
 
 /** A single row (id = 1) holding store-wide settings as JSON; defaults live in routes/settings.ts. */
 export const settings = sqliteTable("settings", {
